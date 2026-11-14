@@ -7,7 +7,7 @@ import {
 } from "../../lib/storeDisplayQueue";
 import {
   resolveStoreOrderTableId,
-  storeTableLabel,
+  storeDisplayTableLabel,
 } from "../../lib/storeOrderTables";
 import styles from "./display.module.css";
 
@@ -49,9 +49,9 @@ export default function StoreDisplayOrderCard({
 }) {
   const isNew = order.status === "受付済み";
   const resolvedTableId = resolveStoreOrderTableId(order);
-  const seatText =
-    order.seatLabel ||
-    (resolvedTableId ? storeTableLabel(resolvedTableId) : "");
+  const seatText = resolvedTableId
+    ? storeDisplayTableLabel(resolvedTableId, mode)
+    : String(order.seatLabel || "").trim();
 
   return (
     <article

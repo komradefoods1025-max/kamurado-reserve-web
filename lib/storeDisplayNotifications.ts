@@ -1,6 +1,6 @@
 import {
   resolveStoreOrderTableId,
-  storeTableLabel,
+  storeDisplayTableLabel,
 } from "./storeOrderTables";
 import type { StoreDisplayOrder } from "./storeDisplayQueue";
 
@@ -37,9 +37,12 @@ export async function requestStoreDisplayNotificationPermission(): Promise<Store
   }
 }
 
-function orderTableLabel(order: StoreDisplayOrder): string {
+function orderTableLabel(
+  order: StoreDisplayOrder,
+  mode: "kitchen" | "counter",
+): string {
   const tableId = resolveStoreOrderTableId(order);
-  if (tableId) return storeTableLabel(tableId);
+  if (tableId) return storeDisplayTableLabel(tableId, mode);
   const raw = String(order.seatLabel || order.tableId || "").trim();
   return raw || "店内";
 }
@@ -55,7 +58,7 @@ export function showStoreDisplayNewOrderNotification(
     return;
   }
 
-  const place = orderTableLabel(order);
+  const place = orderTableLabel(order, mode);
   const qty = order.totalQty > 0 ? `${order.totalQty}点` : "";
   const title =
     mode === "kitchen" ? "新規注文（キッチン）" : "新規注文（カウンター）";

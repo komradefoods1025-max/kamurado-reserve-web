@@ -28,6 +28,22 @@ export function storeTableLabel(tableId: string): string {
   return `${tableId}卓`;
 }
 
+/** キッチン店舗モニター用（D1〜D4） */
+export function storeKitchenDisplayTableLabel(tableId: string): string {
+  const tid = normalizeStoreTableId(tableId);
+  if (!tid) return String(tableId || "").trim();
+  return `D${tid}`;
+}
+
+export function storeDisplayTableLabel(
+  tableId: string,
+  mode: "kitchen" | "counter",
+): string {
+  return mode === "kitchen"
+    ? storeKitchenDisplayTableLabel(tableId)
+    : storeTableLabel(tableId);
+}
+
 function tableIdFromOrderNote(note: unknown): string | null {
   const text = String(note ?? "");
   const seat = text.match(/席[:：]\s*(\d+)\s*卓?/);

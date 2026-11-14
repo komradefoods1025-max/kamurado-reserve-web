@@ -15,7 +15,7 @@ import {
 import {
   orderMatchesStoreTable,
   STORE_ORDER_TABLE_COUNT,
-  storeTableLabel,
+  storeDisplayTableLabel,
 } from "../../lib/storeOrderTables";
 import {
   isPremiumAudioUnlocked,
@@ -357,7 +357,7 @@ export default function StoreDisplayBoard({
   }
 
   async function settleTable(tableId: string) {
-    const label = storeTableLabel(tableId);
+    const label = storeDisplayTableLabel(tableId, mode);
     const row = tableTotals[tableId];
     const amount = row?.total ?? 0;
     const msg =
@@ -466,7 +466,11 @@ export default function StoreDisplayBoard({
           <div className={styles.headerTitle}>{title}</div>
           <div className={styles.headerMeta}>
             {mode === "kitchen" ? "調理・盛り付け" : "レジ・お席への提供"}
-            {showTableQuad ? "・4卓分割" : ""}
+            {showTableQuad
+              ? mode === "kitchen"
+                ? "・D1〜D4"
+                : "・4卓分割"
+              : ""}
           </div>
         </div>
         <div className={styles.headerMeta}>
@@ -515,7 +519,7 @@ export default function StoreDisplayBoard({
                 <section key={tid} className={styles.tableColumn}>
                   <div className={styles.tableColumnHead}>
                     <h2 className={styles.tableColumnTitle}>
-                      {storeTableLabel(tid)}
+                      {storeDisplayTableLabel(tid, mode)}
                     </h2>
                     {mode === "kitchen" ? (
                       <>
@@ -625,7 +629,7 @@ export default function StoreDisplayBoard({
             onClick={(e) => e.stopPropagation()}
           >
             <h3 id="table-order-review-title" className={styles.reviewTitle}>
-              {storeTableLabel(reviewTableId)}　注文確認
+              {storeDisplayTableLabel(reviewTableId, mode)}　注文確認
             </h3>
             <div className={styles.reviewBody}>
               {reviewSummary.length === 0 ? (
