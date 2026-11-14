@@ -39,8 +39,8 @@ const COUNTER_VISIBLE: StoreDisplayOrder["status"][] = [
   "調理中",
 ];
 
-/** キッチンで「完成」表示を残す秒数（経過後は画面から消す） */
-const KITCHEN_COMPLETE_VISIBLE_MS = 5000;
+/** 店舗画面で「完成」表示を残す秒数（経過後は画面から消す） */
+const DISPLAY_COMPLETE_VISIBLE_MS = 5000;
 
 /** 店舗表示 UI 世代（キャッシュ確認用・ヘッダーに表示） */
 const DISPLAY_UI_REV = "sound-v4";
@@ -83,11 +83,11 @@ export default function StoreDisplayBoard({
   const touchCompleteHideTimer = useCallback((reservationNo: string) => {
     completeVisibleUntilRef.current.set(
       reservationNo,
-      Date.now() + KITCHEN_COMPLETE_VISIBLE_MS,
+      Date.now() + DISPLAY_COMPLETE_VISIBLE_MS,
     );
     window.setTimeout(
       () => setHideTick((n) => n + 1),
-      KITCHEN_COMPLETE_VISIBLE_MS + 50,
+      DISPLAY_COMPLETE_VISIBLE_MS + 50,
     );
   }, []);
 
@@ -108,7 +108,7 @@ export default function StoreDisplayBoard({
     }
   }, [touchCompleteHideTimer]);
 
-  const kitchenCompleteStillVisible = useCallback(
+  const orderCompleteStillVisible = useCallback(
     (order: StoreDisplayOrder) => {
       if (order.status !== "完成") return true;
       const until = completeVisibleUntilRef.current.get(order.reservationNo);
@@ -117,6 +117,11 @@ export default function StoreDisplayBoard({
     },
     [hideTick],
   );
+
+  const usesQuadBoardTools = mode === "kitchen" || mode === "counter";
+  const usesCompleteHide =
+    mode === "kitchen" ||
+    (mode === "counter" && showTableQuad && !tableId);
 
   useEffect(() => {
     const tick = () => {
@@ -183,10 +188,16 @@ export default function StoreDisplayBoard({
           ? list.filter(
               (o) =>
                 o.status !== "提供済み" &&
-                kitchenCompleteStillVisible(o) &&
+                orderCompleteStillVisible(o) &&
                 orderHasVisibleKitchenItems(o, nowMs),
             )
-          : list.filter((o) => COUNTER_VISIBLE.includes(o.status));
+          : usesCompleteHide
+            ? list.filter(
+                (o) =>
+                  o.status !== "提供済み" &&
+                  orderCompleteStillVisible(o),
+              )
+            : list.filter((o) => COUNTER_VISIBLE.includes(o.status));
 
       if (!showTableQuad && tableId) {
         filtered = filtered.filter((o) => orderMatchesStoreTable(o, tableId));
@@ -201,7 +212,7 @@ export default function StoreDisplayBoard({
       });
       return filtered;
     },
-    [mode, tableId, showTableQuad, kitchenCompleteStillVisible, nowMs],
+    [mode, tableId, showTableQuad, orderCompleteStillVisible, nowMs, usesCompleteHide],
   );
 
   const orders = useMemo(
@@ -229,7 +240,7 @@ export default function StoreDisplayBoard({
   );
 
   useEffect(() => {
-    if (mode !== "kitchen") return;
+    if (!usesCompleteHide) return;
     const id = window.setInterval(() => {
       const pending = [...completeVisibleUntilRef.current.values()].some(
         (until) => Date.now() < until,
@@ -237,7 +248,7 @@ export default function StoreDisplayBoard({
       if (pending) setHideTick((n) => n + 1);
     }, 500);
     return () => window.clearInterval(id);
-  }, [mode]);
+  }, [usesCompleteHide]);
 
   const refresh = useCallback(async () => {
     const res = await fetch("/api/store-display/feed", { cache: "no-store" });
@@ -257,7 +268,7 @@ export default function StoreDisplayBoard({
       ? (data.orders as StoreDisplayOrder[])
       : [];
 
-    if (mode === "kitchen") syncCompleteHideTimers(list);
+    if (usesCompleteHide) syncCompleteHideTimers(list);
 
     if (bootRef.current) {
       list.forEach((o) => {
@@ -295,7 +306,7 @@ export default function StoreDisplayBoard({
     );
 
     setFeedOrders(list);
-  }, [mode, playNewOrderSound, syncCompleteHideTimers]);
+  }, [mode, playNewOrderSound, syncCompleteHideTimers, usesCompleteHide]);
 
   useEffect(() => {
     if (authed === true) {
@@ -413,7 +424,7 @@ export default function StoreDisplayBoard({
     reservationNo: string,
     status: StoreDisplayOrder["status"],
   ) {
-    if (mode === "kitchen" && status === "完成") {
+    if (usesCompleteHide && status === "完成") {
       touchCompleteHideTimer(reservationNo);
     }
     await fetch("/api/store-display/status", {
@@ -521,7 +532,7 @@ export default function StoreDisplayBoard({
                     <h2 className={styles.tableColumnTitle}>
                       {storeDisplayTableLabel(tid, mode)}
                     </h2>
-                    {mode === "kitchen" ? (
+                    {usesQuadBoardTools ? (
                       <>
                         <p className={styles.tableColumnTotal}>
                           合計 ¥{runningTotal.toLocaleString("ja-JP")}
@@ -544,7 +555,7 @@ export default function StoreDisplayBoard({
                           className={styles.tableReviewBtn}
                           onClick={() => setReviewTableId(tid)}
                         >
-                          注文確認
+                          {mode === "counter" ? "注文履歴" : "注文確認"}
                         </button>
                       </>
                     ) : null}
@@ -616,7 +627,7 @@ export default function StoreDisplayBoard({
         </div>
       )}
 
-      {reviewTableId && mode === "kitchen" ? (
+      {reviewTableId && usesQuadBoardTools ? (
         <div
           className={styles.reviewOverlay}
           role="dialog"
@@ -629,7 +640,8 @@ export default function StoreDisplayBoard({
             onClick={(e) => e.stopPropagation()}
           >
             <h3 id="table-order-review-title" className={styles.reviewTitle}>
-              {storeDisplayTableLabel(reviewTableId, mode)}　注文確認
+              {storeDisplayTableLabel(reviewTableId, mode)}　
+              {mode === "counter" ? "注文履歴" : "注文確認"}
             </h3>
             <div className={styles.reviewBody}>
               {reviewSummary.length === 0 ? (
