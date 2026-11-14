@@ -15,6 +15,9 @@ export function normalizeStoreTableId(value: unknown): string | null {
     return tableNoInRange(Number(raw));
   }
 
+  const dOnly = raw.match(/^D(\d+)$/i);
+  if (dOnly) return tableNoInRange(Number(dOnly[1]));
+
   const zu = raw.match(/^(\d+)\s*卓$/);
   if (zu) return tableNoInRange(Number(zu[1]));
 
@@ -24,28 +27,24 @@ export function normalizeStoreTableId(value: unknown): string | null {
   return null;
 }
 
+/** 店内卓の表示名（D1〜D4） */
 export function storeTableLabel(tableId: string): string {
-  return `${tableId}卓`;
-}
-
-/** キッチン店舗モニター用（D1〜D4） */
-export function storeKitchenDisplayTableLabel(tableId: string): string {
   const tid = normalizeStoreTableId(tableId);
-  if (!tid) return String(tableId || "").trim();
-  return `D${tid}`;
+  if (tid) return `D${tid}`;
+  return String(tableId || "").trim();
 }
 
 export function storeDisplayTableLabel(
   tableId: string,
-  mode: "kitchen" | "counter",
+  _mode: "kitchen" | "counter",
 ): string {
-  return mode === "kitchen"
-    ? storeKitchenDisplayTableLabel(tableId)
-    : storeTableLabel(tableId);
+  return storeTableLabel(tableId);
 }
 
 function tableIdFromOrderNote(note: unknown): string | null {
   const text = String(note ?? "");
+  const seatD = text.match(/席[:：]\s*D(\d+)/i);
+  if (seatD) return tableNoInRange(Number(seatD[1]));
   const seat = text.match(/席[:：]\s*(\d+)\s*卓?/);
   if (seat) return tableNoInRange(Number(seat[1]));
   return null;

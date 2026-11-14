@@ -477,11 +477,7 @@ export default function StoreDisplayBoard({
           <div className={styles.headerTitle}>{title}</div>
           <div className={styles.headerMeta}>
             {mode === "kitchen" ? "調理・盛り付け" : "レジ・お席への提供"}
-            {showTableQuad
-              ? mode === "kitchen"
-                ? "・D1〜D4"
-                : "・4卓分割"
-              : ""}
+            {showTableQuad ? "・D1〜D4" : ""}
           </div>
         </div>
         <div className={styles.headerMeta}>
