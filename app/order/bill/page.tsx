@@ -167,7 +167,9 @@ function BillBody() {
         </table>
       </div>
       <p className={styles.billPayNote}>
-        お会計はレジにて承ります。画面上の金額は参考表示です。
+        お会計はレジにて承ります🙂‍↕️
+        <br />
+        スタッフにお声がけいただくか、呼び出しボタンでお呼び下さい！
       </p>
     </>
   );
