@@ -26,6 +26,7 @@ import {
   computeStoreCartMoney,
   GREEN_SALAD_DRESSINGS,
   storeMenuShouldHideCardName,
+  storeMenuItemCustomerName,
   type StoreMenuCategory,
 } from "../../../lib/storeMenuCatalog";
 import {
@@ -1004,7 +1005,7 @@ function MenuItemBody({
     <>
       {storeMenuShouldHideCardName(item) ? null : (
         <div className={styles.cardName}>
-          <StoreMenuItemName name={item.name} />
+          <StoreMenuItemName name={storeMenuItemCustomerName(item)} />
         </div>
       )}
       {dressings?.length ? (

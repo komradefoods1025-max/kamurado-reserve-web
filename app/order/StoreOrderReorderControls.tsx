@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   STORE_MENU_ITEMS,
   formatStoreItemPrice,
+  storeMenuItemCustomerName,
   storeMenuItemUnitPrice,
 } from "../../lib/storeMenuCatalog";
 import {
@@ -54,7 +55,7 @@ export function StoreOrderReorderControls({
     <div className={styles.reorderRow}>
       <div className={styles.reorderRowBody}>
         <p className={styles.reorderRowName}>
-          <StoreMenuItemName name={catalog.name} />
+          <StoreMenuItemName name={storeMenuItemCustomerName(catalog)} />
         </p>
         {dressingSummary ? (
           <p className={styles.reorderRowMeta}>{dressingSummary}</p>

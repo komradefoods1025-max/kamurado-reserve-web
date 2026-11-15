@@ -43,6 +43,10 @@ import {
   shouldSaveStoreOrderToGas,
 } from "../../../lib/storeOrderSaveMode";
 import {
+  isStoreNomihoudaiMenuId,
+  storeNomihoudaiMarkedName,
+} from "../../../lib/storeMenuCatalog";
+import {
   normalizeStoreTableId,
   storeTableLabel,
 } from "../../../lib/storeOrderTables";
@@ -82,10 +86,15 @@ function normalizeItems(items: unknown) {
         : toNumber(rawPrice, 0);
 
     const dressing = String(item.dressing || "").trim();
+    const menuKey = item.menuKey || item.id || "";
+    let menuName = String(item.menuName || item.name || "").trim();
+    if (isStoreNomihoudaiMenuId(menuKey)) {
+      menuName = storeNomihoudaiMarkedName(menuName);
+    }
     return {
       itemType: "store",
-      menuKey: item.menuKey || item.id || "",
-      menuName: item.menuName || item.name || "",
+      menuKey,
+      menuName,
       riceSize: "",
       qty,
       price,

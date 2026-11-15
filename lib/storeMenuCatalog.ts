@@ -721,6 +721,10 @@ function storeCartDisplayName(
   dressing?: string,
   secondaryDressing?: string,
 ): string {
+  const baseName =
+    catalog.category === "drink_nomihoudai"
+      ? storeNomihoudaiMarkedName(catalog.name)
+      : catalog.name;
   const parts: string[] = [];
   if (catalog.dressingOptions?.length && dressing) {
     const label = catalog.optionLabel ?? "ドレッシング";
@@ -735,10 +739,10 @@ function storeCartDisplayName(
   }
   if (parts.length) {
     return normalizeStoreMenuDisplayName(
-      `${catalog.name}（${parts.join("・")}）`,
+      `${baseName}（${parts.join("・")}）`,
     );
   }
-  return normalizeStoreMenuDisplayName(catalog.name);
+  return normalizeStoreMenuDisplayName(baseName);
 }
 
 export function storeMenuItemUnitPrice(
@@ -755,6 +759,51 @@ export function storeMenuCategoryForItemId(
   id: string,
 ): StoreMenuCategory | null {
   return STORE_MENU_ITEMS.find((m) => m.id === id)?.category ?? null;
+}
+
+const STORE_NOMIHOUDAI_MARK_RE = /（放）|\(放\)/;
+
+export function isStoreNomihoudaiMenuId(menuKey: string): boolean {
+  const id = String(menuKey || "").trim();
+  if (!id) return false;
+  return storeMenuCategoryForItemId(id) === "drink_nomihoudai";
+}
+
+/** 飲み放題コース内の注文表示用 */
+export function storeNomihoudaiMarkedName(name: string): string {
+  const trimmed = String(name || "").trim();
+  if (!trimmed) return "";
+  if (STORE_NOMIHOUDAI_MARK_RE.test(trimmed)) {
+    return normalizeStoreMenuDisplayName(trimmed);
+  }
+  return normalizeStoreMenuDisplayName(`${trimmed}（放）`);
+}
+
+export function storeMenuItemCustomerName(item: StoreMenuItem): string {
+  if (item.category === "drink_nomihoudai") {
+    return storeNomihoudaiMarkedName(item.name);
+  }
+  return item.name;
+}
+
+/** キッチン・履歴など：保存済み注文行の表示名 */
+export function storeDisplayOrderItemLabel(item: {
+  menuKey?: string;
+  menuName?: string;
+  name?: string;
+  dressing?: string;
+  id?: string;
+}): string {
+  const menuKey = String(item.menuKey || item.id || "").trim();
+  let name = String(item.menuName || item.name || "").trim();
+  if (!name) return "";
+  if (isStoreNomihoudaiMenuId(menuKey)) {
+    name = storeNomihoudaiMarkedName(
+      name.replace(STORE_NOMIHOUDAI_MARK_RE, "").trim(),
+    );
+  }
+  const dressing = String(item.dressing || "").trim();
+  return dressing ? `${name}（${dressing}）` : name;
 }
 
 export function isStoreMenuItemDrink(category: StoreMenuCategory): boolean {

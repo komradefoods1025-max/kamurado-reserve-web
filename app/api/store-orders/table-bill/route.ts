@@ -17,14 +17,14 @@ import {
   storeTableLabel,
 } from "../../../../lib/storeOrderTables";
 import { buildStoreReorderLinesFromHistory } from "../../../../lib/storeOrderReorder";
+import { storeDisplayOrderItemLabel } from "../../../../lib/storeMenuCatalog";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 function formatHistoryItem(item: StoreDisplayOrder["items"][number]) {
-  const name = String(item.menuName || item.name || "").trim();
   const dressing = String(item.dressing || "").trim();
-  const label = dressing ? `${name}（${dressing}）` : name;
+  const label = storeDisplayOrderItemLabel(item);
   const qty = Math.max(0, Number(item.qty ?? item.quantity ?? 0));
   const lineTotal = Number(item.total);
   const price = Number(item.price);

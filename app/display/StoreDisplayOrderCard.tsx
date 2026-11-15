@@ -5,6 +5,7 @@ import {
   isStoreKitchenItemVisibleOnDisplay,
   type StoreDisplayOrder,
 } from "../../lib/storeDisplayQueue";
+import { storeDisplayOrderItemLabel } from "../../lib/storeMenuCatalog";
 import {
   resolveStoreOrderTableId,
   storeDisplayTableLabel,
@@ -18,9 +19,7 @@ const KITCHEN_FLOW: StoreDisplayOrder["status"][] = [
 ];
 
 function itemLabel(item: StoreDisplayOrder["items"][number]) {
-  const name = String(item.menuName || item.name || "").trim();
-  const dressing = item.dressing ? `（${item.dressing}）` : "";
-  return `${name}${dressing}`;
+  return storeDisplayOrderItemLabel(item);
 }
 
 function itemQty(item: StoreDisplayOrder["items"][number]) {

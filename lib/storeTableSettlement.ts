@@ -6,6 +6,7 @@ import {
   isStoreDisplayRedisQueueEnabled,
 } from "./storeDisplayQueue";
 import type { StoreDisplayItem, StoreDisplayOrder } from "./storeDisplayQueue";
+import { storeDisplayOrderItemLabel } from "./storeMenuCatalog";
 import {
   normalizeStoreTableId,
   orderMatchesStoreTable,
@@ -458,10 +459,7 @@ export type StoreTableOrderSummaryLine = {
 };
 
 function displayItemLabel(item: StoreDisplayItem): string {
-  const name = String(item.menuName || item.name || "").trim();
-  if (!name) return "";
-  const dressing = item.dressing ? `（${item.dressing}）` : "";
-  return `${name}${dressing}`;
+  return storeDisplayOrderItemLabel(item);
 }
 
 function itemLineSubtotal(item: StoreDisplayItem): number {
