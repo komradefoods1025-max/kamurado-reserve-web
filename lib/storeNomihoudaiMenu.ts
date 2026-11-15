@@ -77,7 +77,6 @@ function nomiCocktail(
 }
 
 export const NOMIHOUDAI_MENU_ITEMS: StoreMenuItem[] = [
-  nomi("ビール", "nomi_beer_nama", "生ビール"),
   nomi("ビール", "nomi_beer_asahi_super_dry", "アサヒスーパードライ"),
   nomi("ハイボール", "nomi_highball", "ハイボール"),
   nomi("ハイボール", "nomi_coke_highball", "コークハイボール"),
