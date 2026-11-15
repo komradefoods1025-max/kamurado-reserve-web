@@ -2,10 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  orderHasVisibleKitchenItems,
-  type StoreDisplayOrder,
-} from "../../lib/storeDisplayQueue";
+import type { StoreDisplayOrder } from "../../lib/storeDisplayQueue";
 import {
   buildUnsettledTableOrderSummary,
   buildStoreTableSettlementStateFromFeed,
@@ -187,9 +184,7 @@ export default function StoreDisplayBoard({
         mode === "kitchen"
           ? list.filter(
               (o) =>
-                o.status !== "提供済み" &&
-                orderCompleteStillVisible(o) &&
-                orderHasVisibleKitchenItems(o, nowMs),
+                o.status !== "提供済み" && orderCompleteStillVisible(o),
             )
           : usesCompleteHide
             ? list.filter(
