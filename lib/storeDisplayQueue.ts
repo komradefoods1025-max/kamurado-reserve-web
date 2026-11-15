@@ -28,22 +28,12 @@ export type StoreDisplayItem = {
 /** キッチン商品行: 表示からこの時間で遅延表示 */
 export const STORE_KITCHEN_ITEM_OVERDUE_MS = 10 * 60 * 1000;
 
-/** @deprecated 商品行は注文の「完成」まで消さない（店舗表示の互換用に残す） */
-export const STORE_KITCHEN_ITEM_DONE_VISIBLE_MS = 5000;
-
-/** 商品行は注文ステータスが「完成」になるまで常に表示 */
+/** 商品の「完成」押下後は行を即非表示（注文カード自体は注文「完成」まで残す） */
 export function isStoreKitchenItemVisibleOnDisplay(
-  _item: StoreDisplayItem,
+  item: StoreDisplayItem,
   _nowMs?: number,
 ): boolean {
-  return true;
-}
-
-export function orderHasVisibleKitchenItems(
-  _order: StoreDisplayOrder,
-  _nowMs?: number,
-): boolean {
-  return true;
+  return !item.kitchenDoneAt;
 }
 
 export function isStoreKitchenItemOverdue(
