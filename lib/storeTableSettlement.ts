@@ -403,6 +403,26 @@ function orderCountsForTableTotal(order: StoreDisplayOrder): boolean {
   return Boolean(resolveStoreOrderTableId(order));
 }
 
+/** 会計金額とは別に、履歴・おかわり用（0円の飲み放題なども含む） */
+function orderCountsForTableBill(order: StoreDisplayOrder): boolean {
+  if (order.fulfillment !== "dine_in") return false;
+  if (!Array.isArray(order.items) || order.items.length === 0) return false;
+  return Boolean(resolveStoreOrderTableId(order));
+}
+
+/** 清算後を除き、履歴・おかわりに載せる店内注文か */
+export function isStoreOrderInUnsettledTableBill(
+  order: StoreDisplayOrder,
+  tableId: string,
+  state: StoreTableSettlementState,
+): boolean {
+  const want = normalizeStoreTableId(tableId);
+  if (!want) return false;
+  if (!orderCountsForTableBill(order)) return false;
+  if (!orderMatchesStoreTable(order, want)) return false;
+  return !isReservationClearedForTable(order.reservationNo, want, state);
+}
+
 function isReservationClearedForTable(
   reservationNo: string,
   tableId: string,

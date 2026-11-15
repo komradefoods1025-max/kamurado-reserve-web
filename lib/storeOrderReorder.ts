@@ -70,14 +70,24 @@ export function buildStoreReorderLinesFromHistory(
     const submittedAt = order.submittedAt;
     for (const row of order.items) {
       const menuKey = String(row.menuKey || "").trim();
-      if (!menuKey) continue;
-      const catalog = STORE_MENU_ITEMS.find((m) => m.id === menuKey);
+      let catalog = menuKey
+        ? STORE_MENU_ITEMS.find((m) => m.id === menuKey)
+        : undefined;
+      if (!catalog) {
+        const bareLabel = String(row.label || "")
+          .replace(/（[^）]*）$/, "")
+          .trim();
+        if (bareLabel) {
+          catalog = STORE_MENU_ITEMS.find((m) => m.name === bareLabel);
+        }
+      }
       if (!catalog) continue;
+      const resolvedKey = menuKey || catalog.id;
 
       const { dressing, secondaryDressing } = parseStoreOrderDressingSummary(
         row.dressing || "",
       );
-      const key = `${menuKey}::${dressing ?? ""}::${secondaryDressing ?? ""}`;
+      const key = `${resolvedKey}::${dressing ?? ""}::${secondaryDressing ?? ""}`;
       const prev = map.get(key);
       const lastQty = Math.max(0, Number(row.qty) || 0);
       if (
@@ -86,7 +96,7 @@ export function buildStoreReorderLinesFromHistory(
           (Date.parse(prev.lastSubmittedAt) || 0)
       ) {
         map.set(key, {
-          menuKey,
+          menuKey: resolvedKey,
           name: catalog.name,
           dressing,
           secondaryDressing,

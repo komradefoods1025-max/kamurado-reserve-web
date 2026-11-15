@@ -8,7 +8,7 @@ import {
 import {
   buildUnsettledTableOrderSummary,
   computeStoreTableRunningTotals,
-  isStoreOrderInUnsettledTableTotal,
+  isStoreOrderInUnsettledTableBill,
   listStoreTableSettlementState,
 } from "../../../../lib/storeTableSettlement";
 import {
@@ -38,7 +38,9 @@ function formatHistoryItem(item: StoreDisplayOrder["items"][number]) {
     label,
     qty,
     subtotal,
-    menuKey: String(item.menuKey || "").trim(),
+    menuKey: String(
+      item.menuKey || (item as { id?: string }).id || "",
+    ).trim(),
     dressing: dressing,
   };
 }
@@ -81,11 +83,11 @@ export async function GET(req: NextRequest) {
         (Date.parse(b.submittedAt) || 0) - (Date.parse(a.submittedAt) || 0),
     );
 
-  const unsettledTableOrders = tableOrders.filter((order) =>
-    isStoreOrderInUnsettledTableTotal(order, tableId, settlementState),
+  const unsettledBillOrders = tableOrders.filter((order) =>
+    isStoreOrderInUnsettledTableBill(order, tableId, settlementState),
   );
 
-  const history = unsettledTableOrders.map((order) => ({
+  const history = unsettledBillOrders.map((order) => ({
     reservationNo: order.reservationNo,
     submittedAt: order.submittedAt,
     status: order.status,
@@ -100,7 +102,7 @@ export async function GET(req: NextRequest) {
   );
   const billTotal = tableTotals[tableId]?.total ?? 0;
   const reorderItems = buildStoreReorderLinesFromHistory(
-    unsettledTableOrders.map((order) => ({
+    unsettledBillOrders.map((order) => ({
       submittedAt: order.submittedAt,
       items: order.items.map(formatHistoryItem),
     })),
