@@ -560,11 +560,13 @@ export default function StoreDisplayBoard({
                           key={order.reservationNo}
                           order={order}
                           mode={mode}
-                          nowMs={mode === "kitchen" ? nowMs : undefined}
-                          onSetStatus={setStatus}
-                          onSetItemDone={
-                            mode === "kitchen" ? setItemKitchenDone : undefined
+                          nowMs={
+                            mode === "kitchen" || mode === "counter"
+                              ? nowMs
+                              : undefined
                           }
+                          onSetStatus={setStatus}
+                          onSetItemDone={setItemKitchenDone}
                         />
                       ))}
                     </div>
@@ -587,11 +589,13 @@ export default function StoreDisplayBoard({
                       key={order.reservationNo}
                       order={order}
                       mode={mode}
-                      nowMs={mode === "kitchen" ? nowMs : undefined}
-                      onSetStatus={setStatus}
-                      onSetItemDone={
-                        mode === "kitchen" ? setItemKitchenDone : undefined
+                      nowMs={
+                        mode === "kitchen" || mode === "counter"
+                          ? nowMs
+                          : undefined
                       }
+                      onSetStatus={setStatus}
+                      onSetItemDone={setItemKitchenDone}
                     />
                   ))}
                 </div>
@@ -608,11 +612,13 @@ export default function StoreDisplayBoard({
               key={order.reservationNo}
               order={order}
               mode={mode}
-              nowMs={mode === "kitchen" ? nowMs : undefined}
-              onSetStatus={setStatus}
-              onSetItemDone={
-                mode === "kitchen" ? setItemKitchenDone : undefined
+              nowMs={
+                mode === "kitchen" || mode === "counter"
+                  ? nowMs
+                  : undefined
               }
+              onSetStatus={setStatus}
+              onSetItemDone={setItemKitchenDone}
             />
           ))}
         </div>

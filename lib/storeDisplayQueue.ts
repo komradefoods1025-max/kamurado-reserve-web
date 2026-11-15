@@ -33,7 +33,7 @@ export function isStoreKitchenItemVisibleOnDisplay(
   item: StoreDisplayItem,
   _nowMs?: number,
 ): boolean {
-  return !item.kitchenDoneAt;
+  return !String(item.kitchenDoneAt || "").trim();
 }
 
 export function isStoreKitchenItemOverdue(

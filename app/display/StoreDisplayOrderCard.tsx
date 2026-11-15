@@ -52,6 +52,7 @@ export default function StoreDisplayOrderCard({
   const seatText = resolvedTableId
     ? storeDisplayTableLabel(resolvedTableId, mode)
     : String(order.seatLabel || "").trim();
+  const itemKitchenUi = mode === "kitchen" || Boolean(onSetItemDone);
 
   return (
     <article
@@ -71,18 +72,18 @@ export default function StoreDisplayOrderCard({
       <div className={styles.itemList}>
         {order.items.map((item, idx) => {
           if (
-            mode === "kitchen" &&
+            itemKitchenUi &&
             !isStoreKitchenItemVisibleOnDisplay(item, nowMs)
           ) {
             return null;
           }
           const done = Boolean(item.kitchenDoneAt);
           const overdue =
-            mode === "kitchen" &&
+            itemKitchenUi &&
             nowMs != null &&
             isStoreKitchenItemOverdue(order, item, nowMs);
           const rowClass =
-            mode === "kitchen"
+            itemKitchenUi
               ? [
                   styles.itemRowKitchenWrap,
                   done ? styles.itemRowKitchenDone : "",
@@ -91,7 +92,7 @@ export default function StoreDisplayOrderCard({
                   .join(" ")
               : styles.itemRow;
 
-          if (mode !== "kitchen") {
+          if (!itemKitchenUi) {
             return (
               <div key={`${order.reservationNo}-${idx}`} className={rowClass}>
                 <span>{itemLabel(item)}</span>
