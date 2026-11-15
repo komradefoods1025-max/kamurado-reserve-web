@@ -910,9 +910,12 @@
 
 .billPayNote {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.55;
-  color: #c9ae90;
+  font-family: var(--o-font-gothic);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  color: #fff;
 }
 
 .reorderList {
