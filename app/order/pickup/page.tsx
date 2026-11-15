@@ -18,7 +18,6 @@ import {
   STORE_ORDER_HOURS,
 } from "../../../lib/storeOrderConfig";
 import StoreOrderCartSummary from "../StoreOrderCartSummary";
-import StoreOrderDisclaimer from "../StoreOrderDisclaimer";
 import StoreOrderTestBanner from "../StoreOrderTestBanner";
 import {
   readStoreOrderDraft,
@@ -283,7 +282,6 @@ export default function StoreOrderConfirmReadyPage() {
                 ))}
               </div>
 
-              <StoreOrderDisclaimer />
               <StoreOrderCartSummary items={cartItems} />
             </>
           )}

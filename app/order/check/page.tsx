@@ -4,7 +4,6 @@ import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { formatDateLabel, getTodayYmdJst } from "../../../lib/bookingDates";
 import { getStoreSlotsForPickupDate } from "../../../lib/storePickupSlots";
-import StoreOrderDisclaimer from "../StoreOrderDisclaimer";
 import styles from "../order.module.css";
 
 type BookableDate = { ymd: string; label: string };
@@ -299,7 +298,6 @@ export default function StoreOrderCheckPage() {
                   >
                     {showTime || "—"}
                   </p>
-                  <StoreOrderDisclaimer />
                   <p className={styles.label} style={{ marginTop: 12 }}>
                     ご注文内容
                   </p>

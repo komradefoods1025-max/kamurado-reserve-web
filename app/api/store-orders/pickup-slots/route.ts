@@ -9,7 +9,6 @@ import {
 } from "../../../../lib/storePickupSlots";
 import { fetchSheetClosedDaysSet } from "../../../../lib/sheetClosedDays";
 import { formatDateLabel, getTodayYmdJst } from "../../../../lib/bookingDates";
-import { STORE_ORDER_BUSY_DISCLAIMER } from "../../../../lib/storeOrderCopy";
 import {
   isStoreOrderBypassLastOrder,
   isStoreOrderTestMode,
@@ -44,7 +43,6 @@ export async function GET(req: NextRequest) {
       drinkLastOrder: STORE_ORDER_DINE_IN_DRINK_LAST_ORDER,
       lastOrderLines: [...STORE_ORDER_LAST_ORDER_LINES],
       message: access.ok ? null : access.message,
-      disclaimer: STORE_ORDER_BUSY_DISCLAIMER,
       testMode: isStoreOrderTestMode(),
       bypassLastOrder: isStoreOrderBypassLastOrder(),
     });
@@ -67,7 +65,6 @@ export async function GET(req: NextRequest) {
       pickupTime: null,
       slots: [],
       closedToday: true,
-      disclaimer: STORE_ORDER_BUSY_DISCLAIMER,
       message: "本日はお休みのため、モバイルオーダーを受け付けておりません。",
     });
   }
@@ -108,7 +105,6 @@ export async function GET(req: NextRequest) {
     pickupTime: slots[0] ?? estimate.pickupTime,
     slots,
     closedToday: estimate.closedToday,
-    disclaimer: STORE_ORDER_BUSY_DISCLAIMER,
     message: estimate.message,
   });
 }

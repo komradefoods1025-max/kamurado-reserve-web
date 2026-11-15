@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import StoreOrderDisclaimer from "../StoreOrderDisclaimer";
 import StoreOrderLastOrderNote from "../StoreOrderLastOrderNote";
 import { isStoreOrderDineInClient } from "../../../lib/storeOrderDineIn";
 import { storeOrderMenuHref } from "../../../lib/storeOrderMenuUrl";
@@ -26,7 +25,7 @@ function CompleteBody() {
 
   return (
     <div className={styles.panel}>
-      <h1 className={styles.title}>ご注文を受け付けました</h1>
+      <h1 className={styles.title}>ご注文ありがとうございます‼️</h1>
       {no ? (
         <p className={styles.stepNote} style={{ marginTop: 12 }}>
           受付番号: <strong>{no}</strong>
@@ -41,7 +40,6 @@ function CompleteBody() {
         </>
       ) : null}
       {dineIn ? <StoreOrderLastOrderNote /> : null}
-      <StoreOrderDisclaimer />
       <p className={styles.stepNote}>
         {dineIn
           ? "お席までお持ちします。お会計はレジにてお願いします。"

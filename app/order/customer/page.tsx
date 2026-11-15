@@ -8,7 +8,6 @@ import {
   storeCartQuantity,
   writeStoreOrderDraft,
 } from "../../../lib/storeOrderDraft";
-import { STORE_ORDER_BUSY_DISCLAIMER } from "../../../lib/storeOrderCopy";
 import styles from "../order.module.css";
 
 export default function StoreOrderCustomerPage() {
@@ -105,7 +104,6 @@ export default function StoreOrderCustomerPage() {
               onChange={(e) => setNote(e.target.value)}
             />
           </div>
-          <p className={styles.stepNote}>{STORE_ORDER_BUSY_DISCLAIMER}</p>
           <p className={styles.stepNote}>
             お支払いは店頭受け取り時となります。
           </p>

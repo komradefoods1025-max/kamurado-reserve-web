@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import StoreOrderCartSummary from "../StoreOrderCartSummary";
-import StoreOrderDisclaimer from "../StoreOrderDisclaimer";
 import StoreOrderLastOrderNote from "../StoreOrderLastOrderNote";
 import StoreOrderTestBanner from "../StoreOrderTestBanner";
 import { formatDateLabel } from "../../../lib/bookingDates";
@@ -241,7 +240,6 @@ export default function StoreOrderConfirmPage() {
               ご注文後、お席へお持ちします。
             </p>
           )}
-          <StoreOrderDisclaimer />
           {!dineIn ? (
             <p className={styles.label} style={{ marginTop: 8 }}>
               {draft.customerName} 様 / {draft.phone}
