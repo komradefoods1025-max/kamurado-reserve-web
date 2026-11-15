@@ -25,7 +25,9 @@ function CompleteBody() {
 
   return (
     <div className={styles.panel}>
-      <h1 className={styles.title}>ご注文ありがとうございます‼️</h1>
+      <h1 className={styles.completeThankTitle}>
+        ご注文ありがとうございます‼️
+      </h1>
       {no ? (
         <p className={styles.stepNote} style={{ marginTop: 12 }}>
           受付番号: <strong>{no}</strong>
