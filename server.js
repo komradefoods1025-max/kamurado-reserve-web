@@ -1659,7 +1659,8 @@ function createReservationStartMessage() {
     return withNavQuickReply(
       textMessage(
         `${STORE_NAME}のお弁当予約へようこそ🍱\n` +
-        `受取日と受取時間を選んでください。\n\n` +
+        `受取日と受取時間を選んでください。\n` +
+        `毎週火曜日は定休日です。\n\n` +
         `受取希望日を YYYY-MM-DD 形式で送ってください。\n` +
         `例：2026-04-02`
       ),
@@ -1672,7 +1673,8 @@ function createReservationStartMessage() {
       type: 'text',
       text:
         `${STORE_NAME}のお弁当予約へようこそ🍱\n` +
-        `受取日と受取時間を選んでください。`,
+        `受取日と受取時間を選んでください。\n` +
+        `毎週火曜日は定休日です。`,
       quickReply: {
         items: [
           {
@@ -1695,6 +1697,7 @@ function createDateSelectMessage() {
     return withNavQuickReply(
       textMessage(
         '受取希望日を入力してください📅\n' +
+        '毎週火曜日は定休日です。\n' +
         '例：2026-04-02'
       ),
       { includeBack: true, includeCancel: true }
@@ -1704,7 +1707,7 @@ function createDateSelectMessage() {
   return withNavQuickReply(
     {
       type: 'text',
-      text: 'カレンダーを開くから受け取り日時をご入力してください😊',
+      text: 'カレンダーを開くから受け取り日時をご入力してください😊\n毎週火曜日は定休日です。',
       quickReply: {
         items: [
           {
@@ -1869,12 +1872,11 @@ function getAvailablePickupTimesForDate(dateStr, now = new Date()) {
     return [];
   }
 
-  // 個別休業日は受取時間を返さない
-  if (CLOSED_DATES.includes(normalizedDate)) {
-    return [];
-  }
-
-  if (normalizedDate < ORDER_START_DATE) {
+  // 個別休業日・定休日（毎週火曜）は受取時間を返さない
+  if (
+    CLOSED_DATES.includes(normalizedDate) ||
+    !isBookableDate(normalizedDate, ORDER_START_DATE)
+  ) {
     return [];
   }
 
@@ -3160,6 +3162,7 @@ function startGuideMessage() {
     textMessage(
       `${STORE_NAME}です🍱\n` +
         '「予約」と送るとご予約を開始できます。\n' +
+        '毎週火曜日は定休日です。\n' +
         '「予約を確認」で現在の予約確認、\n' +
         '「予約変更」で変更やキャンセルができます。'
     ),
