@@ -139,7 +139,7 @@ export default function MonthDatePicker({
       </div>
 
       <p className={styles.note}>
-        表示されている日のみ予約できます。臨時休業日は表示されません。
+        表示されている日のみ予約できます。毎週火曜日は定休日です。臨時休業日も表示されません。
       </p>
     </div>
   );

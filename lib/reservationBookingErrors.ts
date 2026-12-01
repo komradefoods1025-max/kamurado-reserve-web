@@ -31,6 +31,6 @@ export function formatReservationBookingError(
 
   return (
     "選択した受取日は現在お受けできません。別の日時をお選びください。\n" +
-    "（臨時休業の日は選択できません）"
+    "（定休日の火曜日と、臨時休業の日は選択できません）"
   );
 }

@@ -1937,7 +1937,7 @@ function buildEffectiveAvailableDates(rawDates, now = new Date()) {
 function rejectUnavailableDateMessage() {
   return textMessage(
     '選択された日付は現在ご予約いただけません。\n' +
-      '臨時休業日など、現在受付できない日付です。\n' +
+      '定休日（毎週火曜日）や臨時休業日は受付できません。\n' +
       'もう一度お選びください。'
   );
 }
@@ -1949,7 +1949,7 @@ function formatReservationSaveError(errorText) {
   if (raw.includes('date is not available for booking')) {
     return (
       '選択された受取日は保存できません。\n' +
-      '臨時休業日など、現在受付できない日付です。\n' +
+      '定休日（毎週火曜日）や臨時休業日は受付できません。\n' +
       '受取日を選び直してください。'
     );
   }
