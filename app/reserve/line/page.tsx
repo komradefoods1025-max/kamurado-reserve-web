@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import MonthDatePicker from "../../../components/MonthDatePicker";
 import reserveStyles from "../../../components/reserve.module.css";
@@ -10,10 +11,12 @@ import {
   isBookableDate,
 } from "../../../lib/bookingDates";
 import linePickupTimes from "../../../lib/linePickupTimes.json";
+import { readDraft, writeDraft } from "../../../lib/reservationDraft";
 import { useSheetClosedDays } from "../../../lib/useSheetClosedDays";
 
 const LINE_MESSAGE_PREFIX = "予約日時";
 const SAME_DAY_LEAD_MINUTES = 10;
+const DEFAULT_LIFF_ID = "2009509077-h4xfkBQN";
 
 type LiffClient = {
   init: (config: { liffId: string }) => Promise<void>;
@@ -32,9 +35,9 @@ declare global {
 
 function readLiffId(): string {
   const fromEnv = process.env.NEXT_PUBLIC_LIFF_ID || "";
-  if (typeof window === "undefined") return fromEnv;
+  if (typeof window === "undefined") return fromEnv || DEFAULT_LIFF_ID;
   const fromQuery = new URLSearchParams(window.location.search).get("liffId");
-  return (fromQuery || fromEnv).trim();
+  return (fromQuery || fromEnv || DEFAULT_LIFF_ID).trim();
 }
 
 function loadLiffSdk(): Promise<void> {
@@ -78,12 +81,12 @@ function listTimesForDate(ymd: string, now = new Date()): string[] {
 }
 
 export default function LineReserveCalendarPage() {
+  const router = useRouter();
   const minYmd = useMemo(() => getTodayYmdJst(), []);
   const { closedDates, loaded: closedDatesLoaded } = useSheetClosedDays();
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
   const [inLine, setInLine] = useState(false);
-  const [lineChecked, setLineChecked] = useState(false);
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -103,20 +106,15 @@ export default function LineReserveCalendarPage() {
 
     async function connectLine() {
       const liffId = readLiffId();
-      if (!liffId) {
-        if (!cancelled) setLineChecked(true);
-        return;
-      }
+      if (!liffId) return;
 
       try {
         await loadLiffSdk();
-        if (!window.liff) return;
+        if (!window.liff || cancelled) return;
         await window.liff.init({ liffId });
         if (!cancelled) setInLine(window.liff.isInClient());
       } catch {
         if (!cancelled) setInLine(false);
-      } finally {
-        if (!cancelled) setLineChecked(true);
       }
     }
 
@@ -138,25 +136,63 @@ export default function LineReserveCalendarPage() {
     }
   }, [availableTimes, selectedTime]);
 
-  async function handleSend() {
-    if (!selectedDate || !selectedTime || sending) return;
-    if (!window.liff || !inLine) return;
+  function continueOnWeb() {
+    const draft = readDraft();
+    writeDraft({
+      ...draft,
+      pickupDate: selectedDate,
+      pickupTime: selectedTime,
+    });
+    router.push(draft.items.length > 0 ? "/reserve/customer" : "/menu");
+  }
 
-    setSending(true);
-    setMessage("");
+  async function openedInLine(): Promise<boolean> {
+    if (inLine && window.liff) return true;
+
+    const liffId = readLiffId();
+    if (!liffId) return false;
 
     try {
-      await window.liff.sendMessages([
-        {
-          type: "text",
-          text: `${LINE_MESSAGE_PREFIX}|${selectedDate}|${selectedTime}`,
-        },
-      ]);
-      window.liff.closeWindow();
+      await loadLiffSdk();
+      if (!window.liff) return false;
+      await window.liff.init({ liffId });
+      const inside = window.liff.isInClient();
+      setInLine(inside);
+      return inside;
     } catch {
-      setSending(false);
-      setMessage("LINEへの送信に失敗しました。もう一度お試しください。");
+      return false;
     }
+  }
+
+  async function handleSend() {
+    if (!selectedDate || !selectedTime || sending) return;
+
+    if (await openedInLine()) {
+      const liff = window.liff;
+      if (!liff) {
+        continueOnWeb();
+        return;
+      }
+
+      setSending(true);
+      setMessage("");
+
+      try {
+        await liff.sendMessages([
+          {
+            type: "text",
+            text: `${LINE_MESSAGE_PREFIX}|${selectedDate}|${selectedTime}`,
+          },
+        ]);
+        liff.closeWindow();
+      } catch {
+        setSending(false);
+        setMessage("LINEへの送信に失敗しました。もう一度お試しください。");
+      }
+      return;
+    }
+
+    continueOnWeb();
   }
 
   return (
@@ -230,17 +266,11 @@ export default function LineReserveCalendarPage() {
           <p className="mt-4 text-sm leading-6 text-amber-900">{message}</p>
         ) : null}
 
-        {lineChecked && !inLine ? (
-          <p className="mt-4 text-sm leading-6 text-stone-600">
-            LINEの「カレンダーを開く」から開くと、選んだ日時がトークに送られます。
-          </p>
-        ) : null}
-
         <div className={`mt-6 ${reserveStyles.reserveActionRow}`}>
           <button
             type="button"
             onClick={handleSend}
-            disabled={!selectedDate || !selectedTime || sending || !inLine}
+            disabled={!selectedDate || !selectedTime || sending}
             className={`${reserveStyles.reserveBtn} ${reserveStyles.reserveBtnPrimary}`}
           >
             {sending ? "送信しています…" : "この日時で予約を進める"}
