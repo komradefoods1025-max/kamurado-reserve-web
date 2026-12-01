@@ -15,6 +15,14 @@ const RESERVATION_SAVE_FALLBACK_URL =
 const STORE_NOTIFY_LINE_ID = process.env.STORE_NOTIFY_LINE_ID || '';
 const STORE_NOTIFY_GROUP_ID = process.env.STORE_NOTIFY_GROUP_ID || '';
 const LIFF_ID = process.env.LIFF_ID || '';
+
+/** LINE Developers の LIFF エンドポイントを https://<Web>/reserve/line にする */
+function buildLiffCalendarUrl() {
+  if (!LIFF_ID) return '';
+  const url = new URL(`https://liff.line.me/${LIFF_ID}`);
+  url.searchParams.set('liffId', LIFF_ID);
+  return url.toString();
+}
 const APP_VERSION = '2026-10-07-gas-post-redirect-01';
 const GAS_BOOKING_RULES_VERSION_EXPECTED = '2026-10-07-no-save-date-check-01';
 
@@ -34,7 +42,8 @@ const WEB_RESERVE_MAINTENANCE_PATHS = [
   '/reserve/schedule',
   '/reserve/cart',
   '/reserve/customer',
-  '/reserve/datetime'
+  '/reserve/datetime',
+  '/reserve/line'
 ];
 
 const STORE_NAME = 'かむらど';
@@ -234,19 +243,7 @@ const EXTRA_MENUS = {
     visible: true
   }
 };
-const PICKUP_TIMES = [
-  '11:30',
-  '11:45',
-  '12:00',
-  '12:15',
-  '12:30',
-  '12:45',
-  '13:00',
-  '13:15',
-  '13:30',
-  '13:45',
-  '14:00'
-];
+const PICKUP_TIMES = require('./lib/linePickupTimes.json');
 
 const sessions = new Map();
 const startTapLocks = new Map();
@@ -1682,7 +1679,7 @@ function createReservationStartMessage() {
             action: {
               type: 'uri',
               label: 'カレンダーを開く',
-              uri: `https://liff.line.me/${LIFF_ID}`
+              uri: buildLiffCalendarUrl()
             }
           }
         ]
@@ -1715,7 +1712,7 @@ function createDateSelectMessage() {
             action: {
               type: 'uri',
               label: 'カレンダーを開く',
-              uri: `https://liff.line.me/${LIFF_ID}`
+              uri: buildLiffCalendarUrl()
             }
           }
         ]

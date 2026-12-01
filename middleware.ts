@@ -9,7 +9,7 @@ import {
 } from "./lib/storeOrderTables";
 
 const BLOCKED_PATH =
-  /^\/(menu|reserve\/(menu|schedule|cart|customer|datetime))(\/|$)/;
+  /^\/(menu|reserve\/(menu|schedule|cart|customer|datetime|line))(\/|$)/;
 
 const STORE_ORDER_BLOCKED = /^\/order(\/|$)/;
 
@@ -97,6 +97,8 @@ export const config = {
     "/reserve/customer/:path*",
     "/reserve/datetime",
     "/reserve/datetime/:path*",
+    "/reserve/line",
+    "/reserve/line/:path*",
     "/order",
     "/order/:path*",
   ],
