@@ -37,7 +37,7 @@ const REGULAR_CLOSED_MONTH_DAYS = [];
 const MONTH_WEEKDAY_RULES = [];
 const MONTH_OPEN_DAYS_RULES = [];
 const HOLIDAY_BOOKABLE_MONTHS = [];
-const CLOSED_HOLIDAY_DATES = [];
+const CLOSED_HOLIDAY_DATES = ['2026-12-02', '2026-12-13'];
 const TIME_ZONE = 'Asia/Tokyo';
 
 const EXTRA_KARAAGE_KEY = 'extra_karaage';
